@@ -10,7 +10,7 @@ export function AuthLayout({ title, subtitle, children }: { title: string; subti
     <div className="grid min-h-svh lg:grid-cols-[1.1fr_1fr]">
       <aside className="bg-sidebar relative hidden flex-col justify-between overflow-hidden p-12 text-white lg:flex">
         <div aria-hidden className="absolute -right-24 -bottom-24 size-96 rounded-full bg-[#f5a524]/10 blur-2xl" />
-        <Logo light />
+        <Logo light large />
         <div className="max-w-md">
           <p className="text-4xl leading-tight font-semibold tracking-tight">{brand.tagline}</p>
           <ul className="text-sidebar-foreground mt-8 space-y-3">
