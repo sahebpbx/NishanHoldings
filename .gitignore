@@ -1,0 +1,14 @@
+# secrets: keep these lines first
+.env
+.env*.local
+!.env.example
+
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+playwright/.auth/
+supabase/.temp/
+*.tsbuildinfo
+.DS_Store
