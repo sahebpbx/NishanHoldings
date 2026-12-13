@@ -6,7 +6,7 @@ import { FormSheet } from '@/components/app/FormSheet'
 import { PageHeader } from '@/components/app/page'
 import { Chip } from '@/components/app/status'
 import { Button } from '@/components/ui/button'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useTrailers, useTrucks } from '@/features/loads/data'
 import { backend } from '@/lib/backend'
 import type { Row } from '@/lib/backend/types'
@@ -42,13 +42,15 @@ export default function Fleet() {
     <>
       <PageHeader title="Fleet" description="Trucks and trailers, with insurance and inspection dates."
         actions={<Button onClick={() => setAdding(true)}><Plus /> Add {noun}</Button>} />
-      <Tabs value={kind} onValueChange={(v) => setParams({ tab: v }, { replace: true })} className="mb-4">
+      <Tabs value={kind} onValueChange={(v) => setParams({ tab: v }, { replace: true })} className="gap-4">
         <TabsList><TabsTrigger value="trucks">Trucks</TabsTrigger><TabsTrigger value="trailers">Trailers</TabsTrigger></TabsList>
-      </Tabs>
+        <TabsContent value={kind}>
       <DataTable key={kind} columns={columns} loading={query.isLoading} searchLabel={`Search ${kind}`}
         rows={query.data?.filter((r) => archived || !r.archived_at)}
         onRowClick={(r) => navigate(`/fleet/${kind}/${r.id}`)}
         toolbar={<ShowArchived checked={archived} onChange={setArchived} />} />
+        </TabsContent>
+      </Tabs>
       <FormSheet open={adding} onOpenChange={setAdding} title={`Add ${noun}`} fields={kind === 'trucks' ? truckFields : trailerFields}
         onSave={(values) => create.mutateAsync(values)} />
     </>

@@ -9,7 +9,7 @@ import { EmptyState, Loading, PageHeader, Panel } from '@/components/app/page'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useClients, useLoads } from '@/features/loads/data'
 import { cents } from '@/features/reports/aggregate'
 import { backend } from '@/lib/backend'
@@ -129,12 +129,14 @@ export default function Invoicing() {
   return (
     <>
       <PageHeader title="Invoicing" description="Bill completed loads and record the cheques that pay them." />
-      <Tabs value={tab} onValueChange={(v) => setParams({ tab: v }, { replace: true })} className="mb-4">
+      <Tabs value={tab} onValueChange={(v) => setParams({ tab: v }, { replace: true })} className="gap-4">
         <TabsList><TabsTrigger value="create">Create invoice</TabsTrigger><TabsTrigger value="invoices">Invoices</TabsTrigger></TabsList>
-      </Tabs>
+        <TabsContent value={tab}>
       {tab === 'create' ? <CreateInvoice /> : (
         <DataTable columns={columns} rows={invoices.data} loading={invoices.isLoading} searchLabel="Search invoices" onRowClick={(i) => navigate(`/invoicing/${i.id}`)} />
       )}
+        </TabsContent>
+      </Tabs>
     </>
   )
 }

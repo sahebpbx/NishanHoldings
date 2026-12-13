@@ -12,7 +12,7 @@ import { DOCUMENT_TYPES, openFile, uploadFile } from '@/lib/files'
 import { dateKey, formatDate, formatMoney, formatNumber } from '@/lib/format'
 import { useAction, useList } from '@/lib/queries'
 import type { Purchase, Vendor } from '@/lib/types'
-import { ArchiveActions, ShowArchived } from './shared'
+import { ArchiveActions, RowArchive, ShowArchived } from './shared'
 
 const CATEGORIES = [
   { value: 'truck_repair', label: 'Truck repair' }, { value: 'trailer_repair', label: 'Trailer repair' },
@@ -36,7 +36,7 @@ export function VendorsPage() {
   const [archived, setArchived] = useState(false)
   const navigate = useNavigate()
   const create = useAction((values: Row) => backend.insert('vendors', values), { success: 'Vendor added' })
-  const spend = (id: string) => purchases.data?.filter((p) => p.vendor_id === id).reduce((sum, p) => sum + Math.round(p.total * 100), 0) ?? 0
+  const spend = (id: string) => purchases.data?.filter((p) => p.vendor_id === id && !p.archived_at).reduce((sum, p) => sum + Math.round(p.total * 100), 0) ?? 0
   const columns: Column<Vendor>[] = [
     { header: 'Vendor', value: (v) => v.name, cell: (v) => <span className="font-medium">{v.name}</span> },
     { header: 'Category', value: (v) => categoryLabel(v.category) },
@@ -64,6 +64,7 @@ export function VendorPage() {
   const trailers = useTrailers()
   const [editing, setEditing] = useState(false)
   const [purchase, setPurchase] = useState<Purchase | 'new' | null>(null)
+  const [oldPurchases, setOldPurchases] = useState(false)
   const save = useAction((values: Row) => backend.update('vendors', id!, values), { success: 'Saved' })
   const savePurchase = useAction(async ({ values, file }: { values: Row; file?: File }) => {
     const row = { ...values, ...(file ? { receipt_path: await uploadFile('receipts', file) } : {}) }
@@ -82,6 +83,7 @@ export function VendorPage() {
     { header: 'Total', value: (p) => p.total, cell: (p) => formatMoney(p.total), align: 'right' },
     { header: 'Receipt', value: (p) => (p.receipt_path ? 'yes' : ''), cell: (p) => p.receipt_path
       ? <Button size="sm" variant="ghost" onClick={(e) => { e.stopPropagation(); void openFile('receipts', p.receipt_path!) }}><Receipt /> View</Button> : '—' },
+    { header: '', value: () => '', cell: (p) => <RowArchive table="vendor_purchases" id={p.id} name={p.item} archived={!!p.archived_at} />, align: 'right' },
   ]
   return (
     <>
@@ -94,7 +96,8 @@ export function VendorPage() {
       <Panel title="Details" className="mb-4">
         <Details items={[['Category', categoryLabel(vendor.category)], ['Contact', vendor.contact_name], ['Phone', vendor.phone], ['Email', vendor.email]]} />
       </Panel>
-      <DataTable columns={columns} rows={purchases.data} loading={purchases.isLoading} searchLabel="Search purchases" onRowClick={setPurchase} />
+      <DataTable columns={columns} rows={purchases.data?.filter((p) => oldPurchases || !p.archived_at)} loading={purchases.isLoading} searchLabel="Search purchases" onRowClick={setPurchase}
+        toolbar={<ShowArchived checked={oldPurchases} onChange={setOldPurchases} />} />
       <FormSheet open={editing} onOpenChange={setEditing} title={`Edit ${vendor.name}`} record={vendor} fields={vendorFields} onSave={(v) => save.mutateAsync(v)} />
       <FormSheet open={!!purchase} onOpenChange={(open) => !open && setPurchase(null)} title={purchase === 'new' ? 'Add purchase' : 'Edit purchase'}
         record={purchase === 'new' ? null : purchase}

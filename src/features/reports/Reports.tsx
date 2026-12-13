@@ -4,7 +4,7 @@ import { DataTable, type Column } from '@/components/app/DataTable'
 import { PageHeader, Panel } from '@/components/app/page'
 import { STATUS, StatusBadge } from '@/components/app/status'
 import { Button } from '@/components/ui/button'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { RangePicker, useRange } from '@/features/dashboard/range'
 import { RevenueChart } from '@/features/dashboard/RevenueChart'
 import { useCompany, useLoads } from '@/features/loads/data'
@@ -78,9 +78,9 @@ export default function Reports() {
   return (
     <>
       <PageHeader title="Reports" description={range.label} actions={<><RangePicker range={range} /><Button onClick={exportCsv} disabled={!loads.length}><Download /> Export CSV</Button></>} />
-      <Tabs value={report} onValueChange={(v) => range.set({ report: v })} className="mb-4 overflow-x-auto">
-        <TabsList>{REPORTS.map((r) => <TabsTrigger key={r.id} value={r.id}>{r.label}</TabsTrigger>)}</TabsList>
-      </Tabs>
+      <Tabs value={report} onValueChange={(v) => range.set({ report: v })} className="gap-4">
+        <div className="overflow-x-auto"><TabsList>{REPORTS.map((r) => <TabsTrigger key={r.id} value={r.id}>{r.label}</TabsTrigger>)}</TabsList></div>
+        <TabsContent value={report}>
       {report === 'revenue' && (
         <Panel className="mb-4" title={`Revenue before tax: ${formatMoney(revenueOf(loads))}`}>
           <RevenueChart from={range.from} to={range.to} points={earned.map((l) => ({ date: dateKey(l.scheduled_pickup), revenue: l.subtotal }))} />
@@ -90,6 +90,8 @@ export default function Reports() {
         ? <DataTable key="loads" columns={loadColumns} rows={loads} loading={query.isLoading} searchLabel="Search loads" onRowClick={(l) => navigate(`/loads/${l.id}`)} />
         : <DataTable key={report} columns={groupColumns} rows={groups} loading={query.isLoading} />}
       {report !== 'loads' && <p className="text-muted-foreground mt-2 text-xs">Load counts exclude cancelled loads. Amounts, hours and distance cover completed, invoiced and paid loads.</p>}
+        </TabsContent>
+      </Tabs>
     </>
   )
 }

@@ -1,33 +1,36 @@
 # Progress
 
-## Now
+## Now (2026-12-12)
 
-Waiting for setup answers (company name/logo, Supabase URL/ref/publishable key, Anthropic
-key yes/no, distance unit, home province, confirmation the project is disposable).
-No app code written yet.
+Milestones 1–7 are built and run in **local demo mode** (database in the browser). The user said
+to skip the Supabase connection for now. Milestone 8 (testing loop, docs) is in progress.
 
 ## Setup
 
-- [x] Read spec, write `CLAUDE.md` and `PROGRESS.md`
-- [x] `.gitignore`, `.env.example`, `git init`
-- [ ] Setup questions answered
-- [ ] `docs/DISCOVERY.md` (time-boxed research)
+- [x] Spec, `CLAUDE.md`, `.gitignore`, `.env.example`, git
+- [ ] Setup answers: company name/logo, Supabase project, Anthropic key, units, province, meeting
+      date. Defaults in use: "Northline Haulage", km, Ontario, sample slip mode.
 
 ## Milestones
 
-- [ ] 1. Scaffold, design system, app shell, login, roles, schema, RLS, seed
-- [ ] 2. Fleet, drivers, clients
-- [ ] 3. Dispatch and load detail
-- [ ] 4. Slip upload and reading (incl. two sample slips in `samples/`)
-- [ ] 5. Dashboard
-- [ ] 6. Invoicing and payments
-- [ ] 7. Driver pay, vendors, reports, settings
-- [ ] 8. Testing loop, polish, demo script
+- [x] 1. Scaffold, design system, app shell, login, roles, schema, RLS, seed
+- [x] 2. Fleet, drivers, clients
+- [x] 3. Dispatch and load detail
+- [x] 4. Slip upload and reading (samples in `samples/`)
+- [x] 5. Dashboard
+- [x] 6. Invoicing and payments
+- [x] 7. Driver pay, vendors, reports, settings
+- [ ] 8. Testing loop (results in `docs/TEST_REPORT.md`), polish, demo script
 
 ## Deliverables
 
-- [ ] `README.md`
-- [ ] `docs/DISCOVERY.md`
-- [ ] `docs/DEMO_SCRIPT.md`
+- [x] `README.md`
+- [x] `docs/DISCOVERY.md`
+- [x] `docs/DEMO_SCRIPT.md`
 - [ ] `docs/TEST_REPORT.md`
 - [ ] Final summary: works / mocked / not built / unverified
+
+## Waiting on the user (Supabase mode)
+
+Never run against a real project: migrations, `npm run seed`, both Edge Functions, live slip
+reading, password reset email, storage policies. Steps are in `README.md`.

@@ -38,6 +38,8 @@ for (const c of cases) {
     await page.getByRole('button', { name: 'Download PDF' }).click()
     const pdf = readFileSync((await (await download).path())!)
     expect(pdf.subarray(0, 5).toString()).toBe('%PDF-')
+    // The figures printed on the PDF are the ones on screen
+    for (const amount of [c.subtotal, c.tax, c.total]) expect(pdf.toString('latin1')).toContain(amount)
 
     await page.getByRole('button', { name: 'Record cheque' }).click()
     await page.getByLabel('Cheque number *').fill('9001')

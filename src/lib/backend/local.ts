@@ -155,6 +155,8 @@ export function createLocalBackend(): Backend {
 
     async invoke<T>(fn: string, body: Row) {
       if (fn === 'admin-users') return (await adminUsers(body)) as T
+      // Lets the tests (and a rehearsal) see what a failed reading looks like
+      if (localStorage.getItem('haul.simulateReadingFailure')) return { error: 'service' } as T
       // There is no Edge Function locally, so there is no live slip reading
       return { error: 'not_configured' } as T
     },

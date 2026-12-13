@@ -114,9 +114,10 @@ export function AppShell() {
           <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label={dark ? 'Use light theme' : 'Use dark theme'}>{dark ? <Sun /> : <Moon />}</Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="gap-2 px-2" aria-label="Account menu">
-                <span className="bg-sidebar flex size-7 items-center justify-center rounded-full text-xs font-semibold text-white">{profile?.full_name.slice(0, 1) || '?'}</span>
+              <Button variant="ghost" className="gap-2 px-2">
+                <span aria-hidden className="bg-sidebar flex size-7 items-center justify-center rounded-full text-xs font-semibold text-white">{profile?.full_name.slice(0, 1) || '?'}</span>
                 <span className="hidden text-sm sm:inline">{profile?.full_name.split(' (')[0]}</span>
+                <span className="sr-only">Account menu</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-60">

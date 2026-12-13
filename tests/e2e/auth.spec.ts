@@ -64,3 +64,14 @@ test('an admin has no user management', async ({ page }) => {
   await expect(page.getByRole('tab', { name: 'Company' })).toBeVisible()
   await expect(page.getByRole('tab', { name: 'Users and roles' })).toHaveCount(0)
 })
+
+test('a driver login gets no office screens', async ({ page }) => {
+  await page.goto('/login')
+  await page.getByLabel('Email').fill('driver@example.com')
+  await page.getByLabel('Password').fill(DEMO_PASSWORDS.driver)
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+  await expect(page.getByText('Driver access is coming with the mobile app')).toBeVisible({ timeout: 60_000 })
+  await page.goto('/invoicing')
+  await expect(page.getByText('Driver access is coming with the mobile app')).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0)
+})

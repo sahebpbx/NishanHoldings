@@ -96,7 +96,7 @@ export default function DriverPay() {
                     <details key={d.name} className="rounded-lg border">
                       <summary className="flex cursor-pointer items-center justify-between gap-3 p-3 text-sm">
                         <span className="font-medium">{d.name}</span>
-                        <span className="text-muted-foreground ml-auto tabular-nums">{d.rows.length} loads · {formatNumber(d.units, 2)} {unitOf(d.rows[0].pay_type)} × ${d.rows[0].rate}</span>
+                        <span className="text-muted-foreground ml-auto tabular-nums">{d.rows.length} {d.rows.length === 1 ? 'load' : 'loads'} · {formatNumber(d.units, 2)} {unitOf(d.rows[0].pay_type)} × ${d.rows[0].rate}</span>
                         <span className="w-24 text-right font-semibold tabular-nums">{formatMoney(d.amount)}</span>
                       </summary>
                       <Table>

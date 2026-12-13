@@ -98,6 +98,7 @@ create table client_contracts (
   contract_number text not null,
   signed_date date, start_date date, end_date date,
   file_path text,
+  archived_at timestamptz,
   created_at timestamptz not null default now(),
   unique (client_id, contract_number),
   check (end_date is null or start_date is null or end_date >= start_date)
@@ -124,6 +125,7 @@ create table vendor_purchases (
   truck_id uuid references trucks(id) on delete restrict,
   trailer_id uuid references trailers(id) on delete restrict,
   receipt_path text,
+  archived_at timestamptz,
   created_at timestamptz not null default now()
 );
 

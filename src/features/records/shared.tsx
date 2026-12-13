@@ -68,3 +68,18 @@ export function LoadHistory({ loads, loading }: { loads: Load[] | undefined; loa
   const navigate = useNavigate()
   return <DataTable columns={loadColumns} rows={loads} loading={loading} searchLabel="Search load history" onRowClick={(l) => navigate(`/loads/${l.id}`)} />
 }
+
+/** Archive or restore one row of a list inside a record page */
+export function RowArchive({ table, id, name, archived }: { table: string; id: string; name: string; archived: boolean }) {
+  const confirm = useConfirm()
+  const archive = useAction(() => backend.update(table, id, { archived_at: archived ? null : new Date().toISOString() }), { success: archived ? 'Restored' : 'Archived' })
+  return (
+    <Button size="sm" variant="ghost" disabled={archive.isPending} aria-label={`${archived ? 'Restore' : 'Archive'} ${name}`}
+      onClick={async (e) => {
+        e.stopPropagation()
+        if (archived || await confirm({ title: `Archive ${name}?`, description: 'It is hidden from this list. You can restore it later.', action: 'Archive' })) archive.mutate(undefined)
+      }}>
+      {archived ? <ArchiveRestore /> : <Archive />}
+    </Button>
+  )
+}

@@ -29,7 +29,7 @@ export interface Client {
 }
 export interface Contract {
   id: string; client_id: string; contract_number: string; signed_date: string | null; start_date: string | null
-  end_date: string | null; file_path: string | null
+  end_date: string | null; file_path: string | null; archived_at: string | null
 }
 export interface Vendor {
   id: string; name: string; category: string; contact_name: string | null; phone: string | null; email: string | null
@@ -38,7 +38,7 @@ export interface Vendor {
 export interface Purchase {
   id: string; vendor_id: string; vendor_name: string; category: string; item: string; quantity: number; unit_cost: number
   total: number; purchase_date: string; truck_id: string | null; trailer_id: string | null; truck_unit: string | null
-  trailer_unit: string | null; receipt_path: string | null
+  trailer_unit: string | null; receipt_path: string | null; archived_at: string | null
 }
 export interface Load {
   id: string; load_number: string; client_id: string; status: LoadStatus

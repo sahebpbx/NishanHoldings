@@ -5,7 +5,7 @@ const save = (page: Page) => page.getByRole('button', { name: 'Save', exact: tru
 const archive = async (page: Page) => {
   await page.getByRole('button', { name: 'Archive', exact: true }).click()
   await page.getByRole('alertdialog').getByRole('button', { name: 'Archive' }).click()
-  await expect(page.getByRole('button', { name: 'Restore' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Restore', exact: true })).toBeVisible()
 }
 
 test('add, edit and archive a truck and a trailer', async ({ page }) => {
@@ -62,6 +62,9 @@ test('add, edit and archive a driver and a client, with a contract', async ({ pa
   await page.getByLabel('Contract number *').fill('C-TEST-2')
   await save(page)
   await expect(page.getByText('C-TEST-2')).toBeVisible()
+  await page.getByRole('button', { name: 'Archive contract C-TEST-2' }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Archive' }).click()
+  await expect(page.getByText('C-TEST-2', { exact: true })).toHaveCount(0)
   await archive(page)
 })
 
@@ -79,9 +82,14 @@ test('add and edit a vendor purchase with a receipt, then archive the vendor', a
   await page.getByLabel('Receipt (PDF or image)').setInputFiles('samples/sample-printed-slip.png')
   await save(page)
   await expect(page.getByRole('row', { name: /Load blankets/ })).toContainText('$99.99')
-  await page.getByRole('cell', { name: 'Load blankets' }).click()
+  await page.getByRole('cell', { name: 'Load blankets', exact: true }).click()
   await page.getByLabel('Quantity *').fill('4')
   await save(page)
   await expect(page.getByRole('row', { name: /Load blankets/ })).toContainText('$133.32')
+  await page.getByRole('button', { name: 'Archive Load blankets' }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Archive' }).click()
+  await expect(page.getByRole('cell', { name: 'Load blankets' })).toHaveCount(0)
+  await page.getByLabel('Show archived').check()
+  await expect(page.getByRole('button', { name: 'Restore Load blankets' })).toBeVisible()
   await archive(page)
 })

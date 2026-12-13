@@ -6,8 +6,7 @@ import type { Query, Row } from './types'
 import type { SeedDriver } from '../../seed/seed'
 
 export async function openLocalDb(dataDir?: string) {
-  // Flushing to IndexedDB after every statement makes the browser very slow
-  return PGlite.create({ dataDir, relaxedDurability: true, extensions: { btree_gist, pgcrypto } })
+  return PGlite.create({ dataDir, extensions: { btree_gist, pgcrypto } })
 }
 
 export async function migrate(db: PGlite, shim: string, migrations: string[]) {

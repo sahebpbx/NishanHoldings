@@ -54,3 +54,15 @@ test('bad files and an unreadable upload still allow manual entry', async ({ pag
   await expect(page.getByText(/Load L-\d+ created/)).toHaveCount(1)
   await expect(page.locator('[data-testid^="card-"]')).toHaveCount(1)
 })
+
+test('a reading service failure keeps the original and offers manual entry', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('haul.simulateReadingFailure', '1'))
+  await signIn(page)
+  await goTo(page, 'New load')
+  // Even a bundled sample must not be answered with canned data when the service fails
+  await page.getByTestId('slip-input').setInputFiles('samples/sample-printed-slip.png')
+  await expect(page.getByRole('alert')).toBeVisible()
+  await expect(page.getByText('Sample reading')).toHaveCount(0)
+  await expect(page.getByLabel('Client slip number')).toHaveValue('')
+  await expect(page.getByRole('img', { name: /slip/i })).toBeVisible()
+})

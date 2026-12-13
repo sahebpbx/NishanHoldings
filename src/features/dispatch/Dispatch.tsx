@@ -13,7 +13,7 @@ import { STATUS, StatusBadge } from '@/components/app/status'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { BACK, BOARD, NEXT, useLoadWarnings, useMoveLoad } from '@/features/loads/actions'
 import { AssignFields } from '@/features/loads/AssignFields'
 import { useDrivers, useLoads, useTrailers, useTrucks } from '@/features/loads/data'
@@ -164,11 +164,13 @@ function ResourcePanel({ loads }: { loads: Load[] }) {
     <aside aria-label="Available drivers, trucks and trailers" className="bg-muted/40 rounded-2xl border p-2 lg:sticky lg:top-18 lg:max-h-[calc(100svh-6rem)] lg:overflow-y-auto">
       <Tabs value={kind} onValueChange={(v) => setKind(v as Kind)}>
         <TabsList className="w-full"><TabsTrigger value="driver">Drivers</TabsTrigger><TabsTrigger value="truck">Trucks</TabsTrigger><TabsTrigger value="trailer">Trailers</TabsTrigger></TabsList>
+        <TabsContent value={kind}>
+          <p className="text-muted-foreground px-1 pb-2 text-xs">Drag onto a load.</p>
+          <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-1">
+            {sorted.map((item) => <Resource key={item.id} kind={kind} {...item} busy={booked.has(item.id)} />)}
+          </div>
+        </TabsContent>
       </Tabs>
-      <p className="text-muted-foreground px-1 py-2 text-xs">Drag onto a load.</p>
-      <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-1">
-        {sorted.map((item) => <Resource key={item.id} kind={kind} {...item} busy={booked.has(item.id)} />)}
-      </div>
     </aside>
   )
 }
@@ -230,10 +232,9 @@ export default function Dispatch() {
     <>
       <PageHeader title="Dispatch" description="Drag drivers and equipment onto loads, then move loads across the board."
         actions={<Button asChild><Link to="/loads/new"><Plus /> New load</Link></Button>} />
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Tabs value={view} onValueChange={(v) => set({ view: v === 'board' ? '' : v })}>
-          <TabsList><TabsTrigger value="board">Board</TabsTrigger><TabsTrigger value="list">List</TabsTrigger></TabsList>
-        </Tabs>
+      <Tabs value={view} onValueChange={(v) => set({ view: v === 'board' ? '' : v })} className="gap-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <TabsList><TabsTrigger value="board">Board</TabsTrigger><TabsTrigger value="list">List</TabsTrigger></TabsList>
         {view === 'board' && (
           <div className="flex items-center gap-1">
             <Button variant="outline" size="sm" onClick={() => set({ date: addDays(date, -1) })}>Previous</Button>
@@ -244,6 +245,7 @@ export default function Dispatch() {
         )}
       </div>
 
+      <TabsContent value={view}>
       {view === 'list' ? (
         <DataTable columns={listColumns} loading={loads.isLoading} searchLabel="Search loads" onRowClick={(l) => navigate(`/loads/${l.id}`)}
           rows={dayLoads.filter((l) => !status || l.status === status)}
@@ -271,6 +273,8 @@ export default function Dispatch() {
           </DragOverlay>
         </DndContext>
       )}
+      </TabsContent>
+      </Tabs>
     </>
   )
 }

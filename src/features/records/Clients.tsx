@@ -13,7 +13,7 @@ import { formatDate, formatMoney } from '@/lib/format'
 import { useAction, useList } from '@/lib/queries'
 import type { Client, Contract } from '@/lib/types'
 import { useClientFields } from './clientFields'
-import { ArchiveActions, LoadHistory, ShowArchived } from './shared'
+import { ArchiveActions, LoadHistory, RowArchive, ShowArchived } from './shared'
 
 export function ClientsPage() {
   const clients = useClients()
@@ -49,6 +49,7 @@ export function ClientPage() {
   const loads = useLoads({ eq: { client_id: id }, order: { column: 'scheduled_pickup', ascending: false } })
   const contracts = useList<Contract>('client_contracts', { eq: { client_id: id }, order: { column: 'start_date', ascending: false } })
   const [editing, setEditing] = useState(false)
+  const [oldContracts, setOldContracts] = useState(false)
   const [contract, setContract] = useState<Contract | 'new' | null>(null)
   const save = useAction((values: Row) => backend.update('clients', id!, values), { success: 'Saved' })
   const saveContract = useAction(async ({ values, file }: { values: Row; file?: File }) => {
@@ -58,6 +59,7 @@ export function ClientPage() {
 
   if (clients.isLoading) return <Loading />
   if (!client) return <EmptyState title="Client not found" />
+  const shownContracts = contracts.data?.filter((c) => oldContracts || !c.archived_at) ?? []
   return (
     <>
       <PageHeader title={client.business_name} description={<Link className="text-link hover:underline" to="/clients">Back to clients</Link>}
@@ -75,15 +77,17 @@ export function ClientPage() {
           ]} />
         </Panel>
         <Panel title="Contracts" actions={<Button size="sm" variant="outline" onClick={() => setContract('new')}><Plus /> Add contract</Button>}>
-          {contracts.data?.length ? (
+          {contracts.data?.some((c) => c.archived_at) && <ShowArchived checked={oldContracts} onChange={setOldContracts} />}
+          {shownContracts.length ? (
             <ul className="divide-y text-sm">
-              {contracts.data.map((c) => (
+              {shownContracts.map((c) => (
                 <li key={c.id} className="flex items-center justify-between gap-3 py-2">
                   <span><span className="font-medium">{c.contract_number}</span>
                     <span className="text-muted-foreground block text-xs">Signed {formatDate(c.signed_date)} · {formatDate(c.start_date)} to {formatDate(c.end_date)}</span></span>
                   <span className="flex gap-1">
                     {c.file_path && <Button size="sm" variant="ghost" onClick={() => void openFile('contracts', c.file_path!)}><FileText /> File</Button>}
                     <Button size="sm" variant="ghost" onClick={() => setContract(c)} aria-label={`Edit contract ${c.contract_number}`}><Pencil /></Button>
+                    <RowArchive table="client_contracts" id={c.id} name={`contract ${c.contract_number}`} archived={!!c.archived_at} />
                   </span>
                 </li>
               ))}

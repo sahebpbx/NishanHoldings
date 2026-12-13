@@ -55,3 +55,13 @@ for (const [label, width] of [['tablet', 768], ['phone', 390]] as const) {
     }
   })
 }
+
+test('a slow network still ends in a working screen', async ({ page }) => {
+  await page.route('**/assets/**', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 600))
+    await route.continue()
+  })
+  await signIn(page)
+  await goTo(page, 'Reports')
+  await expect(page.getByRole('row').nth(1)).toBeVisible()
+})

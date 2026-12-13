@@ -46,6 +46,9 @@ export async function drag(page: Page, from: ReturnType<Page['locator']>, to: Re
   const bottom = Math.min(b.y + b.height, height - 20)
   await page.mouse.move(b.x + b.width / 2, Math.min(top + 60, (top + bottom) / 2), { steps: 12 })
   await page.mouse.up()
+  // The drag library ignores a new grab for 50 ms after a drop, and the card animates into
+  // place. A person cannot grab that fast; the test must not either.
+  await page.waitForTimeout(300)
 }
 
 export async function createLoad(page: Page, opts: { client: string; quantity: string; pickup: string; delivery: string; price?: string }) {

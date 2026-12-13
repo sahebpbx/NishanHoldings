@@ -22,7 +22,7 @@ export default function EquipmentDetail() {
   const unit = query.data?.find((r) => r.id === id) as Truck | undefined
   const column = isTruck ? 'truck_id' : 'trailer_id'
   const loads = useLoads({ eq: { [column]: id }, order: { column: 'scheduled_pickup', ascending: false } })
-  const purchases = useList<Purchase>('v_purchases', { eq: { [column]: id }, order: { column: 'purchase_date', ascending: false } })
+  const purchases = useList<Purchase>('v_purchases', { eq: { [column]: id, archived_at: null }, order: { column: 'purchase_date', ascending: false } })
   const [editing, setEditing] = useState(false)
   const save = useAction((values: Row) => backend.update(isTruck ? 'trucks' : 'trailers', id!, values), { success: 'Saved' })
 

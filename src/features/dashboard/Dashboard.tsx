@@ -68,7 +68,7 @@ export default function Dashboard() {
         { what: `${t.unit_no}: insurance`, date: t.insurance_expiry, to: `/fleet/${t.kind}/${t.id}` },
         { what: `${t.unit_no}: inspection`, date: t.inspection_expiry, to: `/fleet/${t.kind}/${t.id}` },
       ]),
-    ...(contracts.data ?? []).map((c) => ({ what: `${clients.data?.find((x) => x.id === c.client_id)?.business_name ?? 'Client'}: contract ${c.contract_number}`, date: c.end_date, to: `/clients/${c.client_id}` })),
+    ...(contracts.data ?? []).filter((c) => !c.archived_at).map((c) => ({ what: `${clients.data?.find((x) => x.id === c.client_id)?.business_name ?? 'Client'}: contract ${c.contract_number}`, date: c.end_date, to: `/clients/${c.client_id}` })),
   ].filter((e): e is { what: string; date: string; to: string } => !!e.date && daysUntil(e.date) <= 30)
     .sort((a, b) => a.date.localeCompare(b.date))
 
