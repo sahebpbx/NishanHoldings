@@ -26,7 +26,7 @@ For a meeting, use the production build: `npm run build && npm run preview` (htt
 
 ## Connect Supabase
 
-This path is written and type-checked but **has not been run against a real Supabase project**. Use a new or disposable project.
+The migrations and both functions have been applied to a real project; seeding, sign-in and the screens have **not** been verified against it yet. Use a new or disposable project.
 
 1. Create a project at supabase.com.
 2. `cp .env.example .env.local`, then fill in the URL, publishable key, secret key and three passwords of at least 12 characters. `.env.local` is git-ignored. Do not share these values.
@@ -35,7 +35,7 @@ This path is written and type-checked but **has not been run against a real Supa
    ```sh
    npx supabase login
    npx supabase link --project-ref YOUR-PROJECT-REF
-   npx supabase db push
+   npx supabase db push --remote
    npx supabase functions deploy admin-users --use-api
    npx supabase functions deploy read-slip --use-api
    ```

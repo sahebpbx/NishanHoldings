@@ -31,7 +31,13 @@ verification run (see `docs/TEST_REPORT.md`).
 - [x] `docs/TEST_REPORT.md`
 - [x] Final summary: works / mocked / not built / unverified
 
-## Waiting on the user (Supabase mode)
+## Supabase (2026-12-13)
 
-Never run against a real project: migrations, `npm run seed`, both Edge Functions, live slip
-reading, password reset email, storage policies. Steps are in `README.md`.
+Project `nishanholdings` (ref `rvlyugwjpnaktepyqkqu`) is linked. Done and checked: 3 migrations
+(19 tables, all with row level security; 4 views; 4 storage buckets), both Edge Functions
+deployed, public sign-up off, signed-out calls refused.
+
+Waiting on the user: in `.env.local`, the real secret key (it held the publishable key) and seed
+passwords of 12+ characters. Then `npm run seed`, and test sign-in, screens, storage and roles.
+
+Still unverified: live slip reading (no Anthropic key), password reset email.
