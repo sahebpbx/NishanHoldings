@@ -6,8 +6,7 @@ import { DEMO_EMAILS, seed } from '../../seed/seed'
 import { DEMO_PASSWORDS } from '../../config/demo'
 import {
   asUser, callFunction, createLocalUser, deleteRow, insertRow, localSeedDriver, migrate, openLocalDb,
-  selectRows, updateRow, type Runner,
-} from './localDb'
+  selectRows, updateRow, type Runner, persist } from './localDb'
 import type { Backend, Bucket, Row, Session } from './types'
 
 const migrationFiles = import.meta.glob('../../../supabase/migrations/*.sql', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
@@ -37,6 +36,7 @@ export function createLocalBackend(): Backend {
     if (users.rows[0].n === 0) {
       // One transaction: fast, and an interrupted first run leaves nothing half-seeded
       await db.transaction((tx) => seed(localSeedDriver(tx), DEMO_PASSWORDS))
+      await persist(db)
       localStorage.setItem(KEYS.seededOn, new Date().toLocaleDateString('en-CA'))
     }
     return db
@@ -53,6 +53,13 @@ export function createLocalBackend(): Backend {
     listeners.forEach((l) => l())
   }
   const run = async <T,>(work: (tx: Runner) => Promise<T>) => asUser(await database(), session()?.userId ?? null, work)
+
+  /** For anything that changes data: don't report success until it would survive a reload */
+  const durably = async <T,>(work: Promise<T>) => {
+    const result = await work
+    await persist(await database())
+    return result
+  }
 
   const requireSuperAdmin = async () => {
     const allowed = await run((tx) => callFunction<boolean>(tx, 'is_super_admin', {}))
@@ -91,10 +98,10 @@ export function createLocalBackend(): Backend {
       { label: 'Dispatcher', email: DEMO_EMAILS.admin, password: DEMO_PASSWORDS.admin },
     ],
     list: (table, query) => run((tx) => selectRows(tx, table, query)),
-    insert: (table, row) => run((tx) => insertRow(tx, table, row)),
-    update: (table, id, patch, key) => run((tx) => updateRow(tx, table, id, patch, key)),
-    remove: (table, id) => run((tx) => deleteRow(tx, table, id)),
-    rpc: (fn, args) => run((tx) => callFunction(tx, fn, args)),
+    insert: (table, row) => durably(run((tx) => insertRow(tx, table, row))),
+    update: (table, id, patch, key) => durably(run((tx) => updateRow(tx, table, id, patch, key))),
+    remove: (table, id) => durably(run((tx) => deleteRow(tx, table, id))),
+    rpc: (fn, args) => durably(run((tx) => callFunction(tx, fn, args))),
 
     async getSession() {
       await database()
@@ -134,12 +141,13 @@ export function createLocalBackend(): Backend {
       if (!target) throw new Error('This reset link has expired. Request a new one.')
       const db = await database()
       await db.query(`update auth.users set encrypted_password = extensions.crypt($1, extensions.gen_salt('bf', 6)) where id = $2`, [password, target.userId])
+      await persist(db)
       sessionStorage.removeItem('haul.recovery')
     },
 
     async upload(bucket: Bucket, path, file) {
       const data = new Uint8Array(await file.arrayBuffer())
-      await run((tx) => tx.query('insert into storage.objects (bucket_id, name, mime_type, data) values ($1,$2,$3,$4)', [bucket, path, file.type, data]))
+      await durably(run((tx) => tx.query('insert into storage.objects (bucket_id, name, mime_type, data) values ($1,$2,$3,$4)', [bucket, path, file.type, data])))
     },
     async fileUrl(bucket, path) {
       const key = `${bucket}/${path}`
@@ -154,7 +162,7 @@ export function createLocalBackend(): Backend {
     },
 
     async invoke<T>(fn: string, body: Row) {
-      if (fn === 'admin-users') return (await adminUsers(body)) as T
+      if (fn === 'admin-users') return (await durably(adminUsers(body))) as T
       // Lets the tests (and a rehearsal) see what a failed reading looks like
       if (localStorage.getItem('haul.simulateReadingFailure')) return { error: 'service' } as T
       // There is no Edge Function locally, so there is no live slip reading

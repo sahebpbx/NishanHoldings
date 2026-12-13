@@ -30,25 +30,38 @@ export function useLoadWarnings() {
   )
 }
 
+// Changes to one load are applied in turn, each on top of the last, so a second pick or drag
+// made while the first is still saving cannot undo it.
+const saving = new Map<string, Promise<Assignment>>()
+
 /** Applies a status or resource change, shows an Undo, and surfaces capacity and expiry warnings. */
 export function useMoveLoad() {
   const client = useQueryClient()
   const warnings = useLoadWarnings()
 
   return useCallback(async (load: Load, change: Partial<Assignment>, message?: string) => {
-    const before = assignmentOf(load)
-    const next = { ...before, ...change }
-    if (next.status === 'unassigned' && change.status === 'unassigned') Object.assign(next, { driver_id: null, truck_id: null, trailer_id: null })
-    if (next.status === 'unassigned' && next.driver_id && next.truck_id) next.status = 'assigned'
-    if (next.status === 'assigned' && (!next.driver_id || !next.truck_id)) next.status = 'unassigned'
-    try {
-      await moveLoad(load.id, next)
-    } catch (error) {
-      toast.error(friendlyError(error))
-      return false
-    } finally {
-      await client.invalidateQueries()
-    }
+    const earlier = saving.get(load.id)
+    const step = (async () => {
+      const before = earlier ? await earlier : assignmentOf(load)
+      const next = { ...before, ...change }
+      if (next.status === 'unassigned' && change.status === 'unassigned') Object.assign(next, { driver_id: null, truck_id: null, trailer_id: null })
+      if (next.status === 'unassigned' && next.driver_id && next.truck_id) next.status = 'assigned'
+      if (next.status === 'assigned' && (!next.driver_id || !next.truck_id)) next.status = 'unassigned'
+      try {
+        await moveLoad(load.id, next)
+        return { before, next, error: null }
+      } catch (error) {
+        return { before, next, error }
+      }
+    })()
+    const latest = step.then((r) => (r.error ? r.before : r.next))
+    saving.set(load.id, latest)
+    const { before, next, error } = await step
+    if (error) toast.error(friendlyError(error))
+    await client.invalidateQueries()
+    // The screen is up to date again, so the next change can start from what it shows
+    if (saving.get(load.id) === latest) saving.delete(load.id)
+    if (error) return false
     const undo = async () => {
       try {
         await moveLoad(load.id, before)

@@ -51,3 +51,18 @@ test('list view search and command palette', async ({ page }) => {
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: 'Load L-1005' })).toBeVisible()
 })
+
+test('two picks in quick succession are both kept, and survive an immediate reload', async ({ page }) => {
+  await signIn(page)
+  await goTo(page, 'Dispatch')
+  const card = page.getByTestId('column-unassigned').locator('article').first()
+  const id = (await card.getAttribute('data-testid'))!
+  await card.getByRole('button', { name: 'Assign' }).click()
+  await page.getByRole('dialog').getByLabel('Driver').selectOption({ label: 'Avery Testwell' })
+  await page.getByRole('dialog').getByLabel('Truck').selectOption({ label: 'T-104 · Tractor' })
+  const assigned = page.getByTestId('column-assigned').getByTestId(id)
+  await expect(assigned).toContainText('Avery Testwell')
+  await expect(assigned).toContainText('T-104')
+  await page.reload()
+  await expect(assigned).toContainText('Avery Testwell')
+})

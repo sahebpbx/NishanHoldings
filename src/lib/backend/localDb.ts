@@ -6,7 +6,13 @@ import type { Query, Row } from './types'
 import type { SeedDriver } from '../../seed/seed'
 
 export async function openLocalDb(dataDir?: string) {
-  return PGlite.create({ dataDir, extensions: { btree_gist, pgcrypto } })
+  // Flushing after every read makes the app slow, so reads don't wait; writes call persist()
+  return PGlite.create({ dataDir, relaxedDurability: true, extensions: { btree_gist, pgcrypto } })
+}
+
+/** Resolves once everything written so far is in IndexedDB, so a reload cannot lose it. */
+export async function persist(db: PGlite) {
+  await db.fs?.syncToFs()
 }
 
 export async function migrate(db: PGlite, shim: string, migrations: string[]) {
