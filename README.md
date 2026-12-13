@@ -1,4 +1,4 @@
-# Northline Haulage: dump hauling operations (demo)
+# MannLogistics: dump hauling operations (demo)
 
 Dispatch, slip reading, invoicing, cheques and driver pay for a dump hauling company. All names and data are fictional.
 

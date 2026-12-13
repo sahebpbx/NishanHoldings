@@ -96,7 +96,7 @@ export async function seed(db: SeedDriver, passwords: SeedPasswords, now = new D
   await db.update('profiles', driverUserId, { role: 'driver', active: true })
 
   await db.update('company_settings', 1, {
-    name: 'Northline Haulage', address: '100 Example Road', city: 'Brampton', province: 'ON',
+    name: 'MannLogistics', address: '100 Example Road', city: 'Brampton', province: 'ON',
     postal_code: 'A1A 1A1', phone: '905-555-0100', email: 'billing@example.com',
     gst_hst_number: '000000000 RT0001',
   })

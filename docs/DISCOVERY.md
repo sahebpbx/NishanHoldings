@@ -1,6 +1,6 @@
 # Discovery notes: dump hauling operations
 
-Fictional company name used in the demo: Northline Haulage. Research date: December 12, 2026.
+Fictional company name used in the demo: MannLogistics. Research date: December 12, 2026.
 
 ## Workflow, from client order to cheque received
 
