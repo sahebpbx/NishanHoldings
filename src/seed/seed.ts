@@ -172,12 +172,12 @@ export async function seed(db: SeedDriver, passwords: SeedPasswords, now = new D
     ['Example Fleet Repair', 'truck_repair'], ['Sample Trailer Works', 'trailer_repair'],
     ['Demo Quick Lube', 'oil_change'], ['Placeholder Supply Depot', 'supplies'], ['Testway Tire & Service', 'truck_repair'],
   ] as const
-  const items = {
+  const items: Record<string, [string, number, number][]> = {
     truck_repair: [['Brake service', 1, 860], ['Hydraulic hose replacement', 2, 145], ['Tire replacement', 4, 520]],
     trailer_repair: [['Tailgate seal repair', 1, 310], ['Suspension air bag', 2, 265]],
     oil_change: [['Engine oil and filters', 1, 389]],
     supplies: [['Load blankets', 6, 74.5], ['Tarps', 2, 215]],
-  } as const
+  }
   for (const [i, [name, category]] of vendorSpecs.entries()) {
     const vendor = await add('vendors', {
       name, category, contact_name: `Contact ${i + 1}`, phone: `289-555-01${30 + i}`, email: `vendor${i + 1}@example.com`,

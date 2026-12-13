@@ -1,0 +1,14 @@
+project_id = "haul-ops"
+
+[auth]
+enable_signup = false
+
+[auth.email]
+enable_signup = false
+
+# Each function verifies the caller itself, which works with the current signing keys
+[functions.admin-users]
+verify_jwt = false
+
+[functions.read-slip]
+verify_jwt = false

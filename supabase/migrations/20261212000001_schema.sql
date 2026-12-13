@@ -162,6 +162,8 @@ create table loads (
   salt_impacted boolean,
   asphalt_impacted boolean,
   deposited_at timestamptz,
+  receiver_name text,
+  receiver_phone text,
   created_at timestamptz not null default now(),
   check (scheduled_delivery > scheduled_pickup),
   check (actual_finish is null or actual_start is null or actual_finish >= actual_start),
