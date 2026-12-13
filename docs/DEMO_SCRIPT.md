@@ -1,5 +1,10 @@
 # Demo script (10 minutes)
 
+> **With Supabase connected** (`.env.local` filled in): you need internet, there are no
+> **Owner** / **Dispatcher** buttons and no **Reset demo data**. Sign in as
+> `superadmin@example.com` with your `SEED_SUPER_ADMIN_PASSWORD`. The steps below that mention
+> offline use or reset apply to local demo mode only.
+
 ## Before the meeting (5 minutes)
 
 1. `npm run build && npm run preview`, then open **http://localhost:4173** in one tab.

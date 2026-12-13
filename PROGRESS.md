@@ -37,7 +37,10 @@ Project `nishanholdings` (ref `rvlyugwjpnaktepyqkqu`) is linked. Done and checke
 (19 tables, all with row level security; 4 views; 4 storage buckets), both Edge Functions
 deployed, public sign-up off, signed-out calls refused.
 
-Waiting on the user: in `.env.local`, the real secret key (it held the publishable key) and seed
-passwords of 12+ characters. Then `npm run seed`, and test sign-in, screens, storage and roles.
+Seeded with fictional demo data. Checked on 2026-12-13 in Chromium against the real project:
+all three logins, every main page as owner, sample slip → assign → complete → invoice → PDF →
+cheque, stored slip display, driver/admin access limits. The test left load L-1123 and invoice
+INV-1027 (paid). The `tests/e2e` suite still runs in local mode only.
 
-Still unverified: live slip reading (no Anthropic key), password reset email.
+Still unverified: live slip reading (no Anthropic key), password reset email, adding users from
+Settings, uploading your own files other than the sample slip.
