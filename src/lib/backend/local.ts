@@ -35,7 +35,8 @@ export function createLocalBackend(): Backend {
     else await db.exec('set search_path = public, extensions;')
     const users = await db.query<{ n: number }>('select count(*)::int as n from loads')
     if (users.rows[0].n === 0) {
-      await seed(localSeedDriver(db), DEMO_PASSWORDS)
+      // One transaction: fast, and an interrupted first run leaves nothing half-seeded
+      await db.transaction((tx) => seed(localSeedDriver(tx), DEMO_PASSWORDS))
       localStorage.setItem(KEYS.seededOn, new Date().toLocaleDateString('en-CA'))
     }
     return db
@@ -85,6 +86,10 @@ export function createLocalBackend(): Backend {
 
   return {
     mode: 'local',
+    demoAccounts: [
+      { label: 'Owner', email: DEMO_EMAILS.superAdmin, password: DEMO_PASSWORDS.superAdmin },
+      { label: 'Dispatcher', email: DEMO_EMAILS.admin, password: DEMO_PASSWORDS.admin },
+    ],
     list: (table, query) => run((tx) => selectRows(tx, table, query)),
     insert: (table, row) => run((tx) => insertRow(tx, table, row)),
     update: (table, id, patch, key) => run((tx) => updateRow(tx, table, id, patch, key)),
@@ -166,5 +171,3 @@ export function createLocalBackend(): Backend {
     seededOn: () => localStorage.getItem(KEYS.seededOn),
   }
 }
-
-export { DEMO_EMAILS }

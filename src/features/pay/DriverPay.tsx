@@ -65,7 +65,7 @@ export default function DriverPay() {
       </Panel>
 
       {runs.isLoading ? <Loading /> : !runs.data?.length ? <Panel><EmptyState title="No pay runs yet" hint="Pick a date range and calculate." /></Panel> : (
-        <div className="grid items-start gap-4 lg:grid-cols-[240px_1fr]">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[240px_minmax(0,1fr)]">
           <nav aria-label="Pay runs" className="space-y-1.5">
             {runs.data.map((r) => (
               <button key={r.id} type="button" onClick={() => setParams({ run: r.id })} aria-current={r.id === selectedId || undefined}

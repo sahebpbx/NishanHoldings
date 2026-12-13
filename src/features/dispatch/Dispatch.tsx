@@ -93,7 +93,7 @@ function LoadCard({ load, dragging }: { load: Load; dragging: Drag['type'] | nul
           </button>
         }
         actions={
-          <div className="mt-3 flex items-center gap-1" onPointerDown={(e) => e.stopPropagation()} onTouchStart={(e) => e.stopPropagation()}>
+          <div className="mt-3 flex flex-wrap items-center gap-1" onPointerDown={(e) => e.stopPropagation()} onTouchStart={(e) => e.stopPropagation()}>
             {BOARD.slice(0, 3).includes(load.status) && (
               <Popover>
                 <PopoverTrigger asChild><Button size="xs" variant="outline"><UserPlus /> Assign</Button></PopoverTrigger>
@@ -255,7 +255,7 @@ export default function Dispatch() {
           } />
       ) : loads.isLoading ? <Loading /> : (
         <DndContext sensors={sensors} collisionDetection={collision} onDragStart={(e: DragStartEvent) => setDrag(e.active.data.current as Drag)} onDragEnd={onDragEnd} onDragCancel={() => setDrag(null)}>
-          <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_220px]">
+          <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1fr)_220px]">
             <div className="flex gap-3 overflow-x-auto pb-2">
               {BOARD.map((column) => (
                 <BoardColumn key={column} status={column} dragging={drag?.type ?? null}

@@ -104,7 +104,7 @@ export function AppShell() {
 
       <header className="bg-background/90 sticky top-0 z-20 flex h-14 items-center gap-2 border-b px-4 backdrop-blur sm:px-6">
         <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMenu(true)} aria-label="Open menu"><Menu /></Button>
-        <Button variant="outline" className="text-muted-foreground w-full max-w-xs justify-start font-normal" onClick={() => setPalette(true)}>
+        <Button variant="outline" className="text-muted-foreground min-w-0 max-w-xs flex-1 shrink justify-start font-normal" onClick={() => setPalette(true)}>
           <Search aria-hidden />
           <span className="truncate">Search loads, clients, drivers</span>
           <kbd className="bg-muted ml-auto hidden rounded px-1.5 py-0.5 text-[10px] sm:inline">⌘K</kbd>

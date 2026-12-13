@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { AlertTriangle, Loader2 } from 'lucide-react'
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { Field } from '@/components/app/Field'
 import { NativeSelect } from '@/components/app/NativeSelect'
@@ -12,14 +12,15 @@ import { useLoadWarnings } from './actions'
 import { useClients, useCompany, useDrivers, useTaxRates, useTrailers, useTrucks } from './data'
 import { addHours, loadSchema, type LoadFormValues } from './form'
 
-export type Confidence = 'high' | 'medium' | 'low' | 'unreadable'
+export type Confidence = 'high' | 'medium' | 'low' | 'unreadable' | 'unmatched'
 export type FieldFlags = Partial<Record<keyof LoadFormValues, Confidence>>
 
 const FLAG_HINT: Record<Confidence, string | undefined> = {
   high: undefined,
   medium: 'Check this: read with medium confidence',
   low: 'Check this: read with low confidence',
-  unreadable: 'Not readable on the slip',
+  unreadable: 'Not read from the slip',
+  unmatched: 'Choose the matching client below',
 }
 
 interface Props {
@@ -42,6 +43,8 @@ export function LoadForm({ defaults, flags = {}, onSubmit, submitLabel, editing,
   const trailers = useTrailers().data ?? []
   const unit = useCompany()?.distance_unit ?? 'km'
   const warningsFor = useLoadWarnings()
+  // A double-click can arrive before the button re-renders as disabled
+  const saving = useRef(false)
   const form = useForm<LoadFormValues>({ resolver: zodResolver(loadSchema), defaultValues: defaults })
   const { register, formState: { errors, isSubmitting }, setValue, getValues, control } = form
   const values = useWatch({ control }) as LoadFormValues
@@ -105,13 +108,16 @@ export function LoadForm({ defaults, flags = {}, onSubmit, submitLabel, editing,
       className="grid gap-4 sm:grid-cols-2"
       // Native select options load after the form mounts, so re-apply stored values when they arrive
       key={`${clients.length > 0}-${rates.length > 0}-${drivers.length > 0}-${trucks.length > 0}-${trailers.length > 0}`}
-      onSubmit={form.handleSubmit(async (v) => {
+      onSubmit={(event) => void form.handleSubmit(async (v) => {
+        if (saving.current) return
+        saving.current = true
         try {
           await onSubmit(v)
         } catch {
           // Reported by the caller; keep what was typed
+          saving.current = false
         }
-      })}
+      })(event)}
     >
       {section('Order')}
       <div className="space-y-2">

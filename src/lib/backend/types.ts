@@ -35,6 +35,7 @@ export interface Backend {
   fileUrl(bucket: Bucket, path: string): Promise<string>
   invoke<T>(fn: FunctionName, body: Row): Promise<T>
   /** Local demo mode only */
+  demoAccounts?: { label: string; email: string; password: string }[]
   resetDemo?(): Promise<void>
   seededOn?(): string | null
 }

@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Loader2 } from 'lucide-react'
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
@@ -47,6 +47,7 @@ export function FormSheet({ open, onOpenChange, title, description, fields, reco
   const schema = useMemo(() => buildSchema(fields.filter((f) => f.type !== 'file')), [fields])
   const form = useForm<Record<string, string>>({ resolver: zodResolver(schema) as never })
   const files = useMemo(() => ({}) as Record<string, File>, [])
+  const saving = useRef(false)
 
   useEffect(() => {
     if (!open) return
@@ -65,11 +66,15 @@ export function FormSheet({ open, onOpenChange, title, description, fields, reco
       typed[f.name] = f.type === 'tags' ? value.split(',').map((v) => v.trim()).filter(Boolean)
         : value === '' ? null : f.type === 'number' ? Number(value) : value
     }
+    if (saving.current) return
+    saving.current = true
     try {
       await onSave(typed, files)
       onOpenChange(false)
     } catch {
       // The caller reports the error; keep the sheet open so nothing typed is lost
+    } finally {
+      saving.current = false
     }
   })
 

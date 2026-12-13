@@ -108,7 +108,7 @@ export function readingToForm(reading: SlipReading, context: { clients: Client[]
   const matches = matchClients(reading.client_name.value, context.clients)
   const exact = matches.find((m) => m.exact)
   if (exact) apply('client_id', reading.client_name, exact.client.id)
-  else flags.client_id = 'unreadable'
+  else flags.client_id = reading.client_name.value ? 'unmatched' : 'unreadable'
 
   const amount = numeric(reading.amount.value)
   return { values, flags, notes, matches, amount: amount ? Number(amount) : null }

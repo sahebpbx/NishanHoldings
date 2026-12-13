@@ -108,7 +108,7 @@ export default function NewLoad() {
     }
   }
 
-  const useSample = async (kind: SampleKind) => {
+  const trySample = async (kind: SampleKind) => {
     try {
       setBusy('Preparing the sample…')
       await process(await drawSample(kind, dateKey()), kind)
@@ -169,7 +169,7 @@ export default function NewLoad() {
         <Panel title="No slip handy?">
           <div className="flex flex-wrap gap-2">
             {(['printed', 'handwritten'] as const).map((kind) => (
-              <Button key={kind} variant="outline" disabled={!ready} onClick={() => void useSample(kind)}>
+              <Button key={kind} variant="outline" disabled={!ready} onClick={() => void trySample(kind)}>
                 {kind === 'printed' ? <Printer /> : <PenLine />}{SAMPLE_LABELS[kind]}
               </Button>
             ))}
@@ -194,7 +194,7 @@ export default function NewLoad() {
         </>}
       />
       {review.message && <p role="alert" className="bg-warning-bg text-warning border-warning-border mb-4 rounded-lg border p-3 text-sm">{review.message}</p>}
-      <div className={cn('grid items-start gap-4', review.slip && 'xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]')}>
+      <div className={cn('grid grid-cols-1 items-start gap-4', review.slip && 'xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]')}>
         {review.slip && (
           <div className="xl:sticky xl:top-18">
             <SlipViewer url={review.slip.url} mimeType={review.slip.file.type} name={review.slip.file.name} />
@@ -218,7 +218,7 @@ export default function NewLoad() {
               pickClient.current = setClient
               if (client_id || !review.reading) return null
               return (
-                <div className="space-y-1.5 text-sm">
+                <div className="space-y-1.5 pt-1.5 text-sm">
                   <p className="text-warning">{clientName ? `Slip says “${clientName}”.` : 'No client name could be read.'}</p>
                   <div className="flex flex-wrap gap-1.5">
                     {review.matches.map((m) => <Button key={m.id} type="button" size="sm" variant="outline" onClick={() => setClient(m.id)}>{m.business_name}</Button>)}

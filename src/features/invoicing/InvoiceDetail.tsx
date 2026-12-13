@@ -50,7 +50,7 @@ export default function InvoiceDetail() {
             }}><Ban /> Void</Button>
           )}
         </>} />
-      <div className="grid items-start gap-4 xl:grid-cols-[2fr_1fr]">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[2fr_1fr]">
         <Panel title="Loads">
           <Table>
             <TableHeader><TableRow><TableHead>Description</TableHead><TableHead className="text-right">Loads</TableHead><TableHead className="text-right">Price</TableHead><TableHead className="text-right">Tax</TableHead><TableHead className="text-right">Amount</TableHead></TableRow></TableHeader>

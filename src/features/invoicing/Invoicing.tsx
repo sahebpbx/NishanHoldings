@@ -66,7 +66,10 @@ function CreateInvoice() {
         </div>
       </Panel>
       {ready.isLoading ? <Loading /> : !clientId ? (
-        <Panel><EmptyState title="Choose a client to see loads ready to invoice" hint={`${inRange.length} completed loads are waiting across ${counts.size} clients.`} /></Panel>
+        <Panel><EmptyState title="Choose a client to see loads ready to invoice" hint={`${inRange.length} completed loads are waiting across ${counts.size} clients.`}
+          action={<div className="mt-2 flex max-w-2xl flex-wrap justify-center gap-2">
+            {clients.data?.filter((c) => counts.has(c.id)).map((c) => <Button key={c.id} variant="outline" size="sm" onClick={() => { setClientId(c.id); setExcluded(new Set()) }}>{c.business_name} · {counts.get(c.id)}</Button>)}
+          </div>} /></Panel>
       ) : !loads.length ? (
         <Panel><EmptyState title="No completed loads to invoice" hint="Only completed loads that are not already on an invoice appear here." /></Panel>
       ) : (

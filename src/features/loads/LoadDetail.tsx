@@ -59,7 +59,7 @@ export default function LoadDetail() {
         </>}
       />
       {alerts.length > 0 && <p role="status" className="bg-warning-bg text-warning mb-4 rounded-lg p-3 text-sm">{alerts.join('. ')}</p>}
-      <div className="grid items-start gap-4 xl:grid-cols-[1.4fr_1fr]">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[1.4fr_1fr]">
         <div className="space-y-4">
           <Panel title="Trip">
             <Details items={[

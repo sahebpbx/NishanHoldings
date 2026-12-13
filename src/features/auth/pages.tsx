@@ -8,7 +8,6 @@ import { z } from 'zod'
 import { Field } from '@/components/app/Field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { DEMO_PASSWORDS } from '@/config/demo'
 import { backend } from '@/lib/backend'
 import { friendlyError } from '@/lib/errors'
 import { AuthLayout } from './AuthLayout'
@@ -53,12 +52,13 @@ export function LoginPage() {
         </Button>
         <p className="text-center text-sm"><Link className="text-link underline-offset-4 hover:underline" to="/forgot-password">Forgot your password?</Link></p>
       </form>
-      {backend.mode === 'local' && (
+      {backend.demoAccounts && (
         <div className="mt-8 border-t pt-5">
           <p className="text-muted-foreground mb-2 text-xs">Local demo mode. Sign in as:</p>
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={() => demo('superadmin@example.com', DEMO_PASSWORDS.superAdmin)}>Owner</Button>
-            <Button variant="outline" size="sm" onClick={() => demo('admin@example.com', DEMO_PASSWORDS.admin)}>Dispatcher</Button>
+            {backend.demoAccounts.map((account) => (
+              <Button key={account.email} variant="outline" size="sm" onClick={() => demo(account.email, account.password)}>{account.label}</Button>
+            ))}
           </div>
         </div>
       )}

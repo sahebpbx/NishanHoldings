@@ -102,7 +102,7 @@ export default function Dashboard() {
         <h2 className="font-semibold">{range.label}</h2>
         <RangePicker range={range} />
       </div>
-      <div className="mb-4 grid items-start gap-4 xl:grid-cols-[2fr_1fr]">
+      <div className="mb-4 grid grid-cols-1 items-start gap-4 xl:grid-cols-[2fr_1fr]">
         <Panel title="Revenue before tax" actions={<span className="text-xl font-semibold">{formatMoney(revenueOf(rangedLoads))}</span>}>
           {ranged.isLoading ? <Loading rows={4} /> : rangedLoads.some((l) => EARNED.includes(l.status))
             ? <RevenueChart from={range.from} to={range.to} points={rangedLoads.filter((l) => EARNED.includes(l.status)).map((l) => ({ date: dateKey(l.scheduled_pickup), revenue: l.subtotal }))} />
