@@ -10,7 +10,7 @@ verification run (see `docs/TEST_REPORT.md`).
 
 - [x] Spec, `CLAUDE.md`, `.gitignore`, `.env.example`, git
 - [ ] Setup answers: company name/logo, Supabase project, Anthropic key, units, province, meeting
-      date. Defaults in use: "MannLogistics", km, Ontario, sample slip mode.
+      date. Defaults in use: "Nishan Holdings LTD.", km, Ontario, sample slip mode.
 
 ## Milestones
 
