@@ -19,7 +19,7 @@ With no Supabase keys, the app runs a Postgres database inside the browser (PGli
 - Data is per browser and per address: `localhost:5173` and `localhost:4173` are separate.
 - Use one tab.
 - **Reset demo data** (bottom of the sidebar) gives a fresh set dated from today.
-- Slip reading is not live. Only the two bundled samples are "read", and they are badged **Sample reading**. Any other file is stored and you type the details.
+- Without an Anthropic key, slips and vendor invoices are read by OCR in your browser (Tesseract.js). Check every highlighted field: it works for clear printed text and is unreliable on handwriting. The two bundled samples are not read; they are prepared answers badged **Sample reading**.
 - Password reset shows a link on screen; no email is sent.
 
 For a meeting, use the production build: `npm run build && npm run preview` (http://localhost:4173).

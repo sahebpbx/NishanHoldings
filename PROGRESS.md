@@ -45,6 +45,13 @@ INV-1027 (paid). The `tests/e2e` suite still runs in local mode only.
 Still unverified: live slip reading (no Anthropic key), password reset email, adding users from
 Settings, uploading your own files other than the sample slip.
 
+## Browser OCR (2026-12-13)
+
+Slips (New load) and vendor invoices (Vendor page → Read an invoice) are read in the browser when
+no Anthropic key is set. Tested in local mode with generated files only, not real paperwork.
+Going live needs, in order: apply migration `20261213000001_ocr_reading_source.sql` to Supabase,
+then push `main`. Next: tune the field rules on the user's real slips and invoices.
+
 ## Next session (note left 2026-12-13)
 
 Live at https://nishanholdings.vercel.app (Vercel builds from `main`; sign-in checked).
@@ -54,5 +61,5 @@ To do, when the user wants:
 1. Supabase → Authentication → URL Configuration: set the site URL and add `/reset-password`
    (not confirmed done).
 2. Create the user's own admin login, then remove demo records before entering real data.
-3. Live slip reading: needs an Anthropic API key.
+3. Claude slip reading (optional, later): needs an Anthropic API key.
 4. The GitHub repository is public; the user may want it private.

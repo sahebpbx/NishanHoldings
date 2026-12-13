@@ -4,7 +4,7 @@ import type { FieldFlags } from '@/features/loads/LoadForm'
 import type { Client, Driver, Truck } from '@/lib/types'
 
 export const ERROR_MESSAGES: Record<NonNullable<ReadSlipResponse['error']>, string> = {
-  not_configured: 'Live slip reading is not set up yet, so this file was not read. It is attached to the load: enter the details below.',
+  not_configured: 'Slip reading is not set up. The file is attached to the load: enter the details below.',
   refused: 'The slip could not be processed. It is attached to the load: enter the details below.',
   unreadable: 'The slip could not be read. Try a clearer photo, or enter the details below.',
   bad_file: 'That file could not be read. Try another photo or PDF, or enter the details below.',

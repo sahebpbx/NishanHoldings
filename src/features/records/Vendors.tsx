@@ -1,11 +1,15 @@
-import { Pencil, Plus, Receipt } from 'lucide-react'
-import { useState } from 'react'
+import { Loader2, Pencil, Plus, Receipt, ScanText } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import { toast } from 'sonner'
 import { DataTable, type Column } from '@/components/app/DataTable'
 import { FormSheet, type FieldDef } from '@/components/app/FormSheet'
 import { Details, EmptyState, Loading, PageHeader, Panel } from '@/components/app/page'
 import { Button } from '@/components/ui/button'
 import { useTrailers, useTrucks } from '@/features/loads/data'
+import { readText } from '@/features/ocr/engine'
+import { parseInvoice } from '@/features/ocr/parseInvoice'
+import { checkSlipFile } from '@/features/slips/files'
 import { backend } from '@/lib/backend'
 import type { Row } from '@/lib/backend/types'
 import { DOCUMENT_TYPES, openFile, uploadFile } from '@/lib/files'
@@ -65,11 +69,37 @@ export function VendorPage() {
   const [editing, setEditing] = useState(false)
   const [purchase, setPurchase] = useState<Purchase | 'new' | null>(null)
   const [oldPurchases, setOldPurchases] = useState(false)
+  const [scan, setScan] = useState<{ file: File; record: Row; read: string[]; notes: string[] } | null>(null)
+  const [reading, setReading] = useState(false)
+  const picker = useRef<HTMLInputElement>(null)
   const save = useAction((values: Row) => backend.update('vendors', id!, values), { success: 'Saved' })
   const savePurchase = useAction(async ({ values, file }: { values: Row; file?: File }) => {
     const row = { ...values, ...(file ? { receipt_path: await uploadFile('receipts', file) } : {}) }
     return purchase && purchase !== 'new' ? backend.update('vendor_purchases', purchase.id, row) : backend.insert('vendor_purchases', { ...row, vendor_id: id })
   }, { success: 'Purchase saved' })
+
+  const readInvoice = async (file: File) => {
+    const problem = checkSlipFile(file)
+    if (problem) return toast.error(problem)
+    setReading(true)
+    try {
+      const lines = await readText(file)
+      const found = parseInvoice(lines)
+      const values = { item: found.item, purchase_date: found.purchase_date, quantity: found.quantity, unit_cost: found.unit_cost, category: found.category }
+      const read = Object.entries(values).filter(([, value]) => value != null).map(([key]) => key)
+      const notes = [...found.notes]
+      const word = vendor?.name.toLowerCase().split(/\s+/)[0]
+      if (word && !lines.some((l) => l.text.toLowerCase().includes(word))) notes.unshift(`The vendor name was not found on this invoice. Check it belongs to ${vendor!.name}.`)
+      // What could not be read stays empty, including the date, so it is never silently today's
+      setScan({ file, read, notes, record: { ...values, purchase_date: found.purchase_date ?? '', quantity: found.quantity ?? '1', category: found.category ?? vendor!.category } })
+    } catch {
+      toast.error('The invoice could not be read. Enter the purchase by hand and attach the file.')
+      setScan({ file, read: [], notes: [], record: {} })
+    } finally {
+      setReading(false)
+      setPurchase('new')
+    }
+  }
 
   if (vendors.isLoading) return <Loading />
   if (!vendor) return <EmptyState title="Vendor not found" />
@@ -89,19 +119,25 @@ export function VendorPage() {
     <>
       <PageHeader title={vendor.name} description={<Link className="text-link hover:underline" to="/vendors">Back to vendors</Link>}
         actions={<>
-          <Button onClick={() => setPurchase('new')}><Plus /> Add purchase</Button>
+          <Button onClick={() => { setScan(null); setPurchase('new') }}><Plus /> Add purchase</Button>
+          <Button variant="outline" disabled={reading} onClick={() => picker.current?.click()}>
+            {reading ? <Loader2 className="animate-spin" /> : <ScanText />}{reading ? 'Reading invoice…' : 'Read an invoice'}
+          </Button>
+          <input ref={picker} type="file" className="sr-only" tabIndex={-1} aria-label="Invoice file" accept={DOCUMENT_TYPES}
+            onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) void readInvoice(file) }} />
           <Button variant="outline" onClick={() => setEditing(true)}><Pencil /> Edit</Button>
           <ArchiveActions table="vendors" id={vendor.id} name={vendor.name} archived={!!vendor.archived_at} listPath="/vendors" />
         </>} />
       <Panel title="Details" className="mb-4">
         <Details items={[['Category', categoryLabel(vendor.category)], ['Contact', vendor.contact_name], ['Phone', vendor.phone], ['Email', vendor.email]]} />
       </Panel>
-      <DataTable columns={columns} rows={purchases.data?.filter((p) => oldPurchases || !p.archived_at)} loading={purchases.isLoading} searchLabel="Search purchases" onRowClick={setPurchase}
+      <DataTable columns={columns} rows={purchases.data?.filter((p) => oldPurchases || !p.archived_at)} loading={purchases.isLoading} searchLabel="Search purchases" onRowClick={(p) => { setScan(null); setPurchase(p) }}
         toolbar={<ShowArchived checked={oldPurchases} onChange={setOldPurchases} />} />
       <FormSheet open={editing} onOpenChange={setEditing} title={`Edit ${vendor.name}`} record={vendor} fields={vendorFields} onSave={(v) => save.mutateAsync(v)} />
       <FormSheet open={!!purchase} onOpenChange={(open) => !open && setPurchase(null)} title={purchase === 'new' ? 'Add purchase' : 'Edit purchase'}
-        record={purchase === 'new' ? null : purchase}
-        fields={[
+        description={scan ? ['Read on this device. Check every highlighted field before saving.', ...scan.notes].join(' ') : undefined}
+        record={purchase === 'new' ? (scan?.record ?? null) : purchase}
+        fields={([
           { name: 'item', label: 'Item', required: true, wide: true },
           { name: 'category', label: 'Category', type: 'select', required: true, default: vendor.category, options: CATEGORIES },
           { name: 'purchase_date', label: 'Date', type: 'date', required: true, default: dateKey() },
@@ -109,9 +145,9 @@ export function VendorPage() {
           { name: 'unit_cost', label: 'Unit cost ($)', type: 'number', required: true },
           { name: 'truck_id', label: 'Related truck', type: 'select', options: trucks.data?.map((t) => ({ value: t.id, label: t.unit_no })) ?? [] },
           { name: 'trailer_id', label: 'Related trailer', type: 'select', options: trailers.data?.map((t) => ({ value: t.id, label: t.unit_no })) ?? [] },
-          { name: 'file', label: 'Receipt (PDF or image)', type: 'file', accept: DOCUMENT_TYPES, wide: true },
-        ]}
-        onSave={(values, files) => savePurchase.mutateAsync({ values, file: files.file })} />
+          { name: 'file', label: 'Receipt (PDF or image)', type: 'file', accept: DOCUMENT_TYPES, wide: true, hint: scan ? `${scan.file.name} will be attached unless you choose another file.` : undefined },
+        ] satisfies FieldDef[]).map((f) => (scan?.read.includes(f.name) ? { ...f, warn: true, hint: 'Check this: read from the invoice' } : f))}
+        onSave={(values, files) => savePurchase.mutateAsync({ values, file: files.file ?? scan?.file })} />
     </>
   )
 }

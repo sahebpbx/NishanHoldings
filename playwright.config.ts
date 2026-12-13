@@ -10,5 +10,7 @@ export default defineConfig({
   retries: 0,
   reporter: [['list']],
   use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, baseURL: 'http://localhost:4173', trace: 'retain-on-failure' },
-  webServer: { command: 'npm run build && npm run preview -- --port 4173 --strictPort', url: 'http://localhost:4173', timeout: 180_000, reuseExistingServer: false },
+  webServer: { command: 'npm run build && npm run preview -- --port 4173 --strictPort', url: 'http://localhost:4173', timeout: 180_000, reuseExistingServer: false,
+    // Tests always use the in-browser demo database, even when .env.local points at a real project
+    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_PUBLISHABLE_KEY: '' } },
 })

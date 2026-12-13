@@ -43,7 +43,7 @@ test('bad files and an unreadable upload still allow manual entry', async ({ pag
 
   // A real upload that is not a bundled sample never gets canned data
   await input.setInputFiles({ name: 'mine.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%%EOF') })
-  await expect(page.getByRole('alert')).toContainText('was not read')
+  await expect(page.getByRole('alert')).toContainText('could not be read')
   await expect(page.getByText('Sample reading')).toHaveCount(0)
   await expect(page.getByLabel('Client slip number')).toHaveValue('')
   await page.getByLabel('Client *').selectOption({ label: 'Testfield Civil Group' })

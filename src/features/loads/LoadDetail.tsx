@@ -92,7 +92,7 @@ export default function LoadDetail() {
           )}
         </div>
         <div className="space-y-4">
-          <Panel title="Original slip" actions={slip?.reading_source === 'sample' ? <Chip tone="warn">Sample reading</Chip> : undefined}>
+          <Panel title="Original slip" actions={slip?.reading_source === 'sample' ? <Chip tone="warn">Sample reading</Chip> : slip?.reading_source === 'ocr' ? <Chip tone="info">Read by OCR, then confirmed</Chip> : undefined}>
             {slip ? <SlipViewer path={slip.file_path} mimeType={slip.mime_type} name={slip.file_name} />
               : <EmptyState title="No slip attached" hint="This load was entered by hand." />}
           </Panel>

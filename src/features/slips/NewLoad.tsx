@@ -12,6 +12,9 @@ import { emptyLoad, formToRow, type LoadFormValues } from '@/features/loads/form
 import { LoadForm, type FieldFlags } from '@/features/loads/LoadForm'
 import { SlipViewer } from '@/features/loads/SlipViewer'
 import { useClientFields } from '@/features/records/clientFields'
+import { readText } from '@/features/ocr/engine'
+import { parseSlip } from '@/features/ocr/parseSlip'
+import { brand } from '@/config/brand'
 import { backend } from '@/lib/backend'
 import type { Row } from '@/lib/backend/types'
 import { friendlyError } from '@/lib/errors'
@@ -26,7 +29,7 @@ import { drawSample, SAMPLE_LABELS, sampleReading, type SampleKind } from './sam
 interface Slip { file: File; url: string; path: string }
 interface Review {
   slip: Slip | null
-  source: 'live' | 'sample' | 'manual'
+  source: 'live' | 'sample' | 'ocr' | 'manual'
   reading: SlipReading | null
   values: LoadFormValues
   flags: FieldFlags
@@ -66,7 +69,7 @@ export default function NewLoad() {
 
   useEffect(() => () => { if (review?.slip) URL.revokeObjectURL(review.slip.url) }, [review?.slip])
 
-  const toReview = (slip: Slip, reading: SlipReading, source: 'live' | 'sample'): Review => {
+  const toReview = (slip: Slip, reading: SlipReading, source: 'live' | 'sample' | 'ocr'): Review => {
     const mapped = readingToForm(reading, { clients: clients.data!, trucks: trucks.data!, drivers: drivers.data! })
     return { slip, source, reading, ...mapped, matches: mapped.matches.map((m) => m.client) }
   }
@@ -97,6 +100,11 @@ export default function NewLoad() {
       if (response.error === 'not_configured') {
         const canned = sample ? sampleReading(sample, dateKey()) : await bundledSample(file)
         if (canned) return setReview(toReview(slip, canned, 'sample'))
+        // No reading service is set up, so the text is read here in the browser
+        setBusy('Reading the slip on this device…')
+        const scanned = await readText(file).then((lines) => parseSlip(lines, brand.name)).catch(() => null)
+        if (cancelled()) return
+        return setReview(scanned?.found ? toReview(slip, scanned.reading, 'ocr') : manual(slip, ERROR_MESSAGES.unreadable))
       }
       setReview(manual(slip, ERROR_MESSAGES[response.error ?? 'service']))
     } catch (error) {
@@ -190,6 +198,7 @@ export default function NewLoad() {
         actions={<>
           {review.source === 'sample' && <Chip tone="warn" className="text-sm"><Sparkles aria-hidden className="size-4" />Sample reading</Chip>}
           {review.source === 'live' && <Chip tone="info">Read by Claude</Chip>}
+          {review.source === 'ocr' && <Chip tone="warn">Read on this device (OCR)</Chip>}
           <Button variant="outline" onClick={restart}>Start over</Button>
         </>}
       />
@@ -204,7 +213,8 @@ export default function NewLoad() {
           {(review.notes.length > 0 || review.amount != null || review.reading) && (
             <ul className="text-muted-foreground mb-4 space-y-1 text-sm">
               {review.amount != null && <li>Amount written on the slip: <strong className="text-foreground">{formatMoney(review.amount)}</strong> (compare with the subtotal below)</li>}
-              {review.reading && <li>Signature: {review.reading.signature_present.value == null ? 'unclear' : review.reading.signature_present.value ? 'present' : 'not found'}</li>}
+              {review.source === 'ocr' && <li>Signature: not checked. Look at the slip.</li>}
+              {review.reading && review.source !== 'ocr' && <li>Signature: {review.reading.signature_present.value == null ? 'unclear' : review.reading.signature_present.value ? 'present' : 'not found'}</li>}
               {review.notes.map((note) => <li key={note} className="text-warning">{note}</li>)}
             </ul>
           )}

@@ -58,7 +58,7 @@ export interface StatusEvent {
 }
 export interface LoadDocument {
   id: string; load_id: string | null; kind: 'slip' | 'other'; file_path: string; file_name: string; mime_type: string
-  raw_reading: unknown; confirmed_values: unknown; reading_source: 'live' | 'sample' | 'manual' | null; created_at: string
+  raw_reading: unknown; confirmed_values: unknown; reading_source: 'live' | 'sample' | 'ocr' | 'manual' | null; created_at: string
 }
 export interface Invoice {
   id: string; invoice_number: string; client_id: string; client_name: string; period_start: string; period_end: string

@@ -12,3 +12,4 @@ playwright/.auth/
 supabase/.temp/
 *.tsbuildinfo
 .DS_Store
+public/ocr/

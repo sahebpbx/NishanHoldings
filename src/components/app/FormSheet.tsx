@@ -24,6 +24,8 @@ export interface FieldDef {
   min?: number
   step?: string
   accept?: string
+  /** Highlight a value a person should check */
+  warn?: boolean
 }
 
 function buildSchema(fields: FieldDef[]) {
@@ -87,7 +89,7 @@ export function FormSheet({ open, onOpenChange, title, description, fields, reco
         </SheetHeader>
         <form onSubmit={submit} noValidate className="grid gap-4 px-4 pb-6 sm:grid-cols-2">
           {fields.map((f) => (
-            <Field key={f.name} label={f.required ? `${f.label} *` : f.label} hint={f.hint} error={form.formState.errors[f.name]?.message as string | undefined}
+            <Field key={f.name} label={f.required ? `${f.label} *` : f.label} hint={f.hint} warn={f.warn} error={form.formState.errors[f.name]?.message as string | undefined}
               className={cn((f.wide || f.type === 'textarea') && 'sm:col-span-2')}>
               {(id) => f.type === 'select' ? (
                 <NativeSelect id={id} {...form.register(f.name)}>
