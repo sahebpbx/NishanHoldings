@@ -34,6 +34,10 @@ export function downloadInvoicePdf(invoice: Invoice, items: InvoiceItem[], clien
     styles: { fontSize: 8.5, cellPadding: 5, valign: 'middle' },
     headStyles: { fillColor: [14, 26, 46] },
     columnStyles: { 1: { halign: 'right', cellWidth: 38 }, 2: { halign: 'right', cellWidth: 68 }, 3: { cellWidth: 56 }, 4: { halign: 'right', cellWidth: 72 } },
+    // Column alignment does not reach the headings on its own
+    didParseCell: ({ section, column, cell }) => {
+      if (section === 'head' && [1, 2, 4].includes(column.index)) cell.styles.halign = 'right'
+    },
   })
 
   // One tax line per type and rate

@@ -8,6 +8,10 @@
 
 No internet is needed in local demo mode. Reset again after every rehearsal.
 
+Keep the laptop plugged in and awake (in a terminal: `caffeinate -di`).
+
+To refresh the fallback screenshots with the meeting's date: `DEMO_SHOTS=1 npm run test:e2e -- demo`.
+
 ## Walkthrough
 
 ### 1. Log in (0:30)

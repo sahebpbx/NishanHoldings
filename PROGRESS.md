@@ -3,7 +3,8 @@
 ## Now (2026-12-12)
 
 Milestones 1–7 are built and run in **local demo mode** (database in the browser). The user said
-to skip the Supabase connection for now. Milestone 8 (testing loop, docs) is in progress.
+to skip the Supabase connection for now. Milestone 8 is done: five test rounds plus a final
+verification run (see `docs/TEST_REPORT.md`).
 
 ## Setup
 
@@ -20,15 +21,15 @@ to skip the Supabase connection for now. Milestone 8 (testing loop, docs) is in 
 - [x] 5. Dashboard
 - [x] 6. Invoicing and payments
 - [x] 7. Driver pay, vendors, reports, settings
-- [ ] 8. Testing loop (results in `docs/TEST_REPORT.md`), polish, demo script
+- [x] 8. Testing loop (results in `docs/TEST_REPORT.md`), polish, demo script
 
 ## Deliverables
 
 - [x] `README.md`
 - [x] `docs/DISCOVERY.md`
 - [x] `docs/DEMO_SCRIPT.md`
-- [ ] `docs/TEST_REPORT.md`
-- [ ] Final summary: works / mocked / not built / unverified
+- [x] `docs/TEST_REPORT.md`
+- [x] Final summary: works / mocked / not built / unverified
 
 ## Waiting on the user (Supabase mode)
 
